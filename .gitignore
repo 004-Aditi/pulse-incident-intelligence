@@ -53,3 +53,9 @@ logs/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+
+### Local database ###
+data/
+*.mv.db
+*.trace.db

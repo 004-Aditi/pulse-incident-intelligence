@@ -52,12 +52,26 @@ public class Incident {
 
     public void addEvent(Event event) {
 
+        // Prevent duplicate association using the unique event ID.
+        boolean alreadyExists = events.stream()
+                .anyMatch(existing -> existing.getEventId().equals(event.getEventId()));
+
+        if (alreadyExists) {
+            return;
+        }
+
         events.add(event);
+
+        // Handle events arriving out of chronological order.
+        if (event.getTimestamp().isBefore(firstSeen)) {
+            firstSeen = event.getTimestamp();
+        }
 
         if (event.getTimestamp().isAfter(lastSeen)) {
             lastSeen = event.getTimestamp();
         }
 
+        // Incident severity can only increase.
         if (getSeverityRank(event.getSeverity()) > getSeverityRank(this.severity)) {
             this.severity = event.getSeverity();
         }

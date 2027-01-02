@@ -5,6 +5,7 @@ import com.pulse.entity.Event;
 import com.pulse.enums.EventType;
 import com.pulse.repository.EventRepository;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
@@ -17,17 +18,18 @@ import java.util.Set;
 @Service
 public class EventCorrelationService {
 
-    private static final Duration CORRELATION_WINDOW = Duration.ofMinutes(2);
-
     private final EventRepository eventRepository;
     private final EventCorrelationPolicy correlationPolicy;
+    private final Duration correlationWindow;
 
     public EventCorrelationService(
             EventRepository eventRepository,
-            EventCorrelationPolicy correlationPolicy) {
+            EventCorrelationPolicy correlationPolicy,
+            @Value("${app.incident.correlation-window-minutes:2}") long correlationWindowMinutes) {
 
         this.eventRepository = eventRepository;
         this.correlationPolicy = correlationPolicy;
+        this.correlationWindow = Duration.ofMinutes(correlationWindowMinutes);
     }
 
     public Set<EventType> getCompatibleEventTypes(EventType eventType) {
@@ -37,23 +39,17 @@ public class EventCorrelationService {
     public List<Event> findRelatedEvents(Event event) {
 
         Instant windowStart = event.getTimestamp()
-                .minus(CORRELATION_WINDOW);
+                .minus(correlationWindow);
 
-        List<Event> traceRelatedEvents = eventRepository.findByTraceId(event.getTraceId());
+        Instant windowEnd = event.getTimestamp()
+                .plus(correlationWindow);
 
         List<Event> timeRelatedEvents = eventRepository.findByServiceNameAndTimestampBetween(
                 event.getServiceName(),
                 windowStart,
-                event.getTimestamp());
+                windowEnd);
 
         Map<String, Event> relatedEvents = new LinkedHashMap<>();
-
-        for (Event candidate : traceRelatedEvents) {
-
-            if (correlationPolicy.areRelated(event, candidate)) {
-                relatedEvents.put(candidate.getEventId(), candidate);
-            }
-        }
 
         for (Event candidate : timeRelatedEvents) {
 

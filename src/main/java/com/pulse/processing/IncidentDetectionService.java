@@ -22,30 +22,27 @@ import java.util.Set;
 @Service
 public class IncidentDetectionService {
 
-        private static final Duration CORRELATION_WINDOW = Duration.ofMinutes(2);
-
         private final EventCorrelationService correlationService;
         private final IncidentRepository incidentRepository;
         private final EventRepository eventRepository;
         private final NotificationService notificationService;
         private final String onCallEmail;
+        private final Duration correlationWindow;
 
         public IncidentDetectionService(
                         EventCorrelationService correlationService,
                         IncidentRepository incidentRepository,
                         EventRepository eventRepository,
                         NotificationService notificationService,
-                        @Value("${app.notification.on-call-email}") String onCallEmail) {
+                        @Value("${app.notification.on-call-email}") String onCallEmail,
+                        @Value("${app.incident.correlation-window-minutes:2}") long correlationWindowMinutes) {
 
                 this.correlationService = correlationService;
                 this.incidentRepository = incidentRepository;
                 this.eventRepository = eventRepository;
                 this.notificationService = notificationService;
                 this.onCallEmail = onCallEmail;
-
-                System.out.println(
-                                "ON-CALL EMAIL CONFIGURED: " +
-                                                (onCallEmail != null && !onCallEmail.isBlank()));
+                this.correlationWindow = Duration.ofMinutes(correlationWindowMinutes);
         }
 
         @Transactional
@@ -61,15 +58,18 @@ public class IncidentDetectionService {
 
                 List<Event> relatedEvents = correlationService.findRelatedEvents(event);
 
-                Instant windowStart = event.getTimestamp().minus(CORRELATION_WINDOW);
+                Instant windowStart = event.getTimestamp().minus(correlationWindow);
 
-                Instant windowEnd = event.getTimestamp().plus(CORRELATION_WINDOW);
+                Instant windowEnd = event.getTimestamp().plus(correlationWindow);
 
                 Set<com.pulse.enums.EventType> compatibleTypes = correlationService.getCompatibleEventTypes(
                                 event.getEventType());
 
+                if (compatibleTypes.isEmpty()) {
+                        return null;
+                }
+
                 List<Incident> matchingIncidents = incidentRepository.findActiveMatchingIncidents(
-                                event.getTraceId(),
                                 event.getServiceName(),
                                 compatibleTypes,
                                 windowStart,
@@ -118,6 +118,7 @@ public class IncidentDetectionService {
                                         onCallEmail);
 
                         try {
+
                                 notificationService.notifyOnCallEngineer(
                                                 savedIncident,
                                                 engineer);

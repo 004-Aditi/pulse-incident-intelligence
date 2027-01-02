@@ -23,10 +23,6 @@ public class EventCorrelationPolicy {
             return false;
         }
 
-        if (first.getTraceId().equals(second.getTraceId())) {
-            return true;
-        }
-
         if (first.getServiceName() != second.getServiceName()) {
             return false;
         }

@@ -14,21 +14,21 @@ import java.time.Instant;
 
 public record EventRequest(
 
-        @NotBlank(message = "Event ID cannot be empty") String eventId,
+                @NotBlank(message = "Event ID cannot be empty") String eventId,
 
-        @NotNull(message = "Service name is required") ServiceName serviceName,
+                @NotNull(message = "Service name is required") ServiceName serviceName,
 
-        @NotNull(message = "Event type is required") EventType eventType,
+                @NotNull(message = "Event type is required") EventType eventType,
 
-        @NotNull(message = "Severity is required") Severity severity,
+                @NotNull(message = "Severity is required") Severity severity,
 
-        @NotNull(message = "Timestamp is required") Instant timestamp,
+                @NotNull(message = "Timestamp is required") Instant timestamp,
 
-        @NotBlank(message = "Trace ID cannot be empty") String traceId,
+                @NotBlank(message = "Trace ID cannot be empty") String traceId,
 
-        @NotBlank(message = "Message cannot be empty") @Size(max = 2000, message = "Message cannot exceed 2000 characters") String message,
+                @NotBlank(message = "Message cannot be empty") @Size(max = 2000, message = "Message cannot exceed 2000 characters") String message,
 
-        @PositiveOrZero(message = "Latency cannot be negative") long latencyMs
+                @PositiveOrZero(message = "Latency cannot be negative") long latencyMs
 
 ) {
 }

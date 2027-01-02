@@ -14,14 +14,20 @@ import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.List;
+import com.pulse.kafka.EventProducer;
 
 @Service
 public class EventService {
 
     private final EventRepository eventRepository;
+    private final EventProducer eventProducer;
 
-    public EventService(EventRepository eventRepository) {
+    public EventService(
+            EventRepository eventRepository,
+            EventProducer eventProducer) {
+
         this.eventRepository = eventRepository;
+        this.eventProducer = eventProducer;
     }
 
     // Ingest and persist a new event
@@ -43,7 +49,11 @@ public class EventService {
         event.setMessage(request.message());
         event.setLatencyMs(request.latencyMs());
 
-        return eventRepository.save(event);
+        Event savedEvent = eventRepository.save(event);
+
+        eventProducer.publishEvent(savedEvent);
+
+        return savedEvent;
     }
 
     // Retrieve an event using its unique event ID

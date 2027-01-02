@@ -20,13 +20,19 @@ import java.time.Instant;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
+
+import com.pulse.kafka.EventProducer;
 
 @ExtendWith(MockitoExtension.class)
 class EventServiceTest {
 
     @Mock
     private EventRepository eventRepository;
+
+    @Mock
+    private EventProducer eventProducer;
 
     @InjectMocks
     private EventService eventService;

@@ -12,33 +12,48 @@ import java.util.Map;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    @ExceptionHandler(DuplicateEventException.class)
-    public ResponseEntity<Map<String, Object>> handleDuplicateEvent(
-            DuplicateEventException ex) {
+        @ExceptionHandler(DuplicateEventException.class)
+        public ResponseEntity<Map<String, Object>> handleDuplicateEvent(
+                        DuplicateEventException ex) {
 
-        Map<String, Object> errorResponse = Map.of(
-                "timestamp", Instant.now(),
-                "status", 409,
-                "error", "Conflict",
-                "message", ex.getMessage());
+                Map<String, Object> errorResponse = Map.of(
+                                "timestamp", Instant.now(),
+                                "status", 409,
+                                "error", "Conflict",
+                                "message", ex.getMessage());
 
-        return ResponseEntity
-                .status(HttpStatus.CONFLICT)
-                .body(errorResponse);
-    }
+                return ResponseEntity
+                                .status(HttpStatus.CONFLICT)
+                                .body(errorResponse);
+        }
 
-    @ExceptionHandler(EventNotFoundException.class)
-    public ResponseEntity<Map<String, Object>> handleEventNotFound(
-            EventNotFoundException ex) {
+        @ExceptionHandler(EventNotFoundException.class)
+        public ResponseEntity<Map<String, Object>> handleEventNotFound(
+                        EventNotFoundException ex) {
 
-        Map<String, Object> errorResponse = Map.of(
-                "timestamp", Instant.now(),
-                "status", 404,
-                "error", "Not Found",
-                "message", ex.getMessage());
+                Map<String, Object> errorResponse = Map.of(
+                                "timestamp", Instant.now(),
+                                "status", 404,
+                                "error", "Not Found",
+                                "message", ex.getMessage());
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(errorResponse);
-    }
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(errorResponse);
+        }
+
+        @ExceptionHandler(IncidentNotFoundException.class)
+        public ResponseEntity<Map<String, Object>> handleIncidentNotFound(
+                        IncidentNotFoundException ex) {
+
+                Map<String, Object> errorResponse = Map.of(
+                                "timestamp", Instant.now(),
+                                "status", 404,
+                                "error", "Not Found",
+                                "message", ex.getMessage());
+
+                return ResponseEntity
+                                .status(HttpStatus.NOT_FOUND)
+                                .body(errorResponse);
+        }
 }

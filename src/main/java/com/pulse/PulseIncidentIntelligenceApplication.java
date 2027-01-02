@@ -7,7 +7,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 public class PulseIncidentIntelligenceApplication {
 
 	public static void main(String[] args) {
-		SpringApplication.run(PulseIncidentIntelligenceApplication.class, args);
+		SpringApplication.run(
+				PulseIncidentIntelligenceApplication.class,
+				args);
 	}
-
 }
